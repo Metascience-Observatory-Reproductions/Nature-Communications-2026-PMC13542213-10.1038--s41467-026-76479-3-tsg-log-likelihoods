@@ -44,9 +44,11 @@ Findings discussed in this README file are presented for informational purposes 
      Oncogenes noncancer lines 616-1182: 567 of 567 within 1.5e-12 (largest |diff| 1.03e-12; 25 equal in all 13 printed decimals)
      TSGs      cancer    lines 38-1217: 1180 of 1180 within 1.5e-12 (largest |diff| 1.04e-12; 63 equal in all 13 printed decimals)
 
+   With bounds median - 1e-12 and median + 1e-12: 2316 of 2316 rows equal in all 13 printed decimals.
+
    2316 of 2316 generated rows reproduced (to within 1.5e-12; compare.csv has every row).
    ```
-   Success means the last line reads `2316 of 2316 generated rows reproduced` and the exit status is 0. It writes `compare.csv`, with the published value, the generated value and their difference for every row. The files print 13 decimals, but their last digit is floating-point noise (see "Finding"), so a row counts as reproduced when it is within 1.5 × 10⁻¹² of the draw.
+   Success means the last line reads `2316 of 2316 generated rows reproduced` and the exit status is 0. It writes `compare.csv`, with the published value, the generated value and their difference for every row. With the median itself as the block bound, the draws differ from the files by up to 1.04 × 10⁻¹² (see "Finding"), so a row counts as reproduced when it is within 1.5 × 10⁻¹² of the draw. With the bounds median − 10⁻¹² and median + 10⁻¹², all 2,316 rows agree in all 13 printed decimals.
 5. **Check it by hand, without this repository's code.** Paste this into any Python 3 session:
    ```python
    import random
@@ -128,7 +130,7 @@ for v in tsg_cancer:
 - **Stream positions.** Each group restarts the seed, so all three groups begin with the same draws (positions 0–283 or 0–589 for the lower block, then the next 283–590 for the upper block).
 - **Block sizes.** In each group the rows before the median row split 11/10, 11/12 and 18/18 below/above the median; the blocks (284/285, 284/283, 590/590) bring both sides to 295 or 608, so the median of all 591 or 1,217 rows is the listed median row (observation 1).
 - **The median rows.** 5.3919284, 6.07093271842 and 7.24133985 are printed with 7, 11 and 8 decimals, unlike the 6-decimal rows around them. They are not the medians of the rows before them (5.390456, 6.074086, 7.243161).
-- **Precision.** All values are printed with 13 decimals, and the 13th is floating-point noise: the files' 6-decimal rows print as, for example, 6.1963820000019, up to 4.0 × 10⁻¹² away from 6 decimals. The generated rows are within 1.04 × 10⁻¹² of the draws, but only 113 of 2,316 agree in the 13th decimal (observation 2).
+- **Precision.** All values are printed with 13 decimals. The files' 6-decimal rows print as, for example, 6.1963820000019, up to 4.0 × 10⁻¹² away from 6 decimals. With the median as the block bound, the generated rows are within 1.04 × 10⁻¹² of the draws, but only 113 of 2,316 agree in the 13th decimal (observation 2). The differences are −10⁻¹² × u in the lower block and +10⁻¹² × (1 − u) in the upper block: drawn with `uniform(3.5, median - 1e-12)` and `uniform(median + 1e-12, upper)`, all 2,316 rows agree in all 13 printed decimals (`replay.py`).
 - The paper does not say that these values were simulated.
 
 "How to reproduce" above shows how to run it and check it.
@@ -189,7 +191,7 @@ Replot of Fig. 3I of Zhang et al. 2026 (CC BY-NC-ND 4.0) from the source-data fi
 ## Supporting observations (`python checks.py`)
 
 1. **Layout.** In each generated group the file lists 21, 23 or 36 six-decimal values, then the median row, then the generated rows. Those six-decimal values span 3.95–25.84 (3I cancer), 4.04–25.84 (3F cancer) and 3.97–44.59 (3F noncancer); the generated rows fill 3.50–26.00 and 3.50–50.00. Each group ends with equal counts below and above its median (295/295 and 608/608).
-2. **Precision.** The six-decimal rows deviate from 6 decimals by up to 1.9 × 10⁻¹² (3F cancer, 3I cancer), 2.9 × 10⁻¹² (3F noncancer) and 4.0 × 10⁻¹² (3I noncancer). The generated rows are within 1.04 × 10⁻¹² of the draws; 1,175 of 2,316 are within 5 × 10⁻¹³, and 113 agree in all 13 decimals. One generated row (3I line 810, 10.2123020000042) happens to lie within 4.2 × 10⁻¹² of a six-decimal number.
+2. **Precision.** The six-decimal rows deviate from 6 decimals by up to 1.9 × 10⁻¹² (3F cancer, 3I cancer), 2.9 × 10⁻¹² (3F noncancer) and 4.0 × 10⁻¹² (3I noncancer). The generated rows are within 1.04 × 10⁻¹² of the draws; 1,175 of 2,316 are within 5 × 10⁻¹³, and 113 agree in all 13 decimals (with the bounds median ± 10⁻¹², all 2,316 do). One generated row (3I line 810, 10.2123020000042) happens to lie within 4.2 × 10⁻¹² of a six-decimal number.
 3. **Shared values.** 8 six-decimal values appear in both the 3F and the 3I cancer groups, and 6 in both noncancer groups (for example 44.590784).
 4. **The workbook's `Fig3` sheet** gives, for all four groups, the n, mean, median, SD, minimum, maximum, Q1 and Q3 of these files with the generated rows included (all 32 agree to the printed digits).
 5. **Rank-sum tests.** All rows: P = 5.8 × 10⁻⁹ (3F) and 3.5 × 10⁻³⁷ (3I). Only the six-decimal and median rows (22 vs 24, 37 vs 45 rows): P = 0.62 (3F) and 0.037 (3I).
@@ -199,7 +201,6 @@ Replot of Fig. 3I of Zhang et al. 2026 (CC BY-NC-ND 4.0) from the source-data fi
 ## Not explained
 
 - **Fig. 3I noncancer.** The group has the same structure as the other three: 42 six-decimal rows (13–14 printed decimals), a median row 6.033, and 1,172 rows printed with up to 12 decimals, 586 below and 586 above 6.033, between 3.508 and 11.998. Unlike the others, the file stores the group sorted, followed by two unsorted rows (12.521406 and 44.590784). No generator or seed tested reproduces the 1,172 rows (observation 7; sorting removes the draw order the screen needs). They may be draws from a generator or seed not tested, or other values.
-- **The 13th decimal.** The generated rows differ from the draws by up to 1.04 × 10⁻¹², the same size as the noise on the files' own six-decimal rows. Which arithmetic step adds it was not found.
 - **The median rows** (5.3919284, 6.07093271842, 7.24133985, 6.033): where they come from. They are not the medians of the six-decimal rows listed before them.
 - **The published boxes.** Which values the box plots in Fig. 3F and 3I were drawn from: they agree with the files only at the medians.
 - **Panels 3A–3E, 3G and 3H.** Their per-gene values are not in the Source Data zip; only the `Fig3` summary rows are. Fig. 3C has no per-gene file either.

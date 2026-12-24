@@ -73,7 +73,7 @@ for panel, g in GROUPS:
 six_rows = [float(r['value']) for r in rows if six_decimal(r['value']) and (r['file'], int(r['line'])) not in gen_lines]
 print(f'   smallest six-decimal value in either file: {min(six_rows)}')
 
-print('\n2. Precision: the 13th printed decimal is floating-point noise throughout the files')
+print('\n2. Precision: the 6-decimal rows carry floating-point noise in the 13th printed decimal')
 for panel, g in GROUPS:
     rs = group(panel, g)
     noise = [abs(Decimal(r['value']) - Decimal(r['value']).quantize(Decimal('1e-6'))) for r in rs

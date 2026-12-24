@@ -9,11 +9,12 @@ Reads fig3_source_data.csv (the two files, transcribed), writes compare.csv
 (published, generated, diff for every generated row) and exits non-zero unless every row
 listed below is reproduced.
 
-Tolerance. The files print every value with 13 decimals, but the 13th decimal carries
-floating-point noise: rows that are 6-decimal numbers elsewhere in the same files are printed
-as, for example, 6.1963820000019 (off by 1.9e-12). A row counts as reproduced when it is within
-TOL = 1.5e-12 of the generated value, i.e. equal to 11 decimal places with that noise allowed.
-The script also counts how many rows agree in all 13 printed decimals.
+Tolerance. The files print every value with 13 decimals. With the median itself as the block
+bound, the draws differ from the files by up to 1.04e-12 (-1e-12 * u in the lower block,
++1e-12 * (1 - u) in the upper block), so a row counts as reproduced when it is within
+TOL = 1.5e-12 of the generated value. The script also counts how many rows agree in all 13
+printed decimals, and repeats the draws with the bounds median - 1e-12 and median + 1e-12,
+which reproduce every printed digit.
 """
 
 import csv
@@ -37,7 +38,7 @@ rows = list(csv.DictReader(open(HERE / 'fig3_source_data.csv', encoding='utf-8')
 by_line = {(r['file'], int(r['line'])): r for r in rows}
 
 out = []
-total_ok = total_n = 0
+total_ok = total_n = total_exact2 = 0
 print('Fig. 3 source data: Python random.seed(42), then random.uniform(3.5, median) and random.uniform(median, upper)')
 for fname, group, med_line, median, upper, n_low, n_high in GROUPS:
     assert by_line[(fname, med_line)]['group'] == group
@@ -65,11 +66,16 @@ for fname, group, med_line, median, upper, n_low, n_high in GROUPS:
           f'(largest |diff| {worst:.2e}; {exact} equal in all 13 printed decimals)')
     total_ok += ok
     total_n += len(gen)
+    random.seed(42)
+    gen2 = [random.uniform(3.5, median - 1e-12) for _ in range(n_low)]
+    gen2 += [random.uniform(median + 1e-12, upper) for _ in range(n_high)]
+    total_exact2 += sum(by_line[(fname, med_line + 1 + k)]['value'] == f'{g:.13f}' for k, g in enumerate(gen2))
 
 with open(HERE / 'compare.csv', 'w', newline='', encoding='utf-8') as f:
     w = csv.DictWriter(f, list(out[0]))
     w.writeheader()
     w.writerows(out)
 
+print(f'\nWith bounds median - 1e-12 and median + 1e-12: {total_exact2} of {total_n} rows equal in all 13 printed decimals.')
 print(f'\n{total_ok} of {total_n} generated rows reproduced (to within {TOL:g}; compare.csv has every row).')
 sys.exit(0 if total_ok == total_n else 1)
