@@ -276,6 +276,7 @@ cover the rest of the reproduction.
 | `compare.csv` | published, generated and difference for every generated row |
 | `checks.py` | the supporting observations |
 | `make_overlays.py` | reads Fig. 3F and 3I from the article PDF; writes `figure_points.csv`, `figure_comparison.csv` and `overlays/` |
+| `fetch_sources.py` | downloads the published PDF that the figure scripts read into `sources/` (public PMC Open Access copy, SHA-256 checked); the scripts call it themselves |
 | `figure_points.csv` | box, median and whisker positions measured on the published panels |
 | `figure_comparison.csv` | published vs recomputed box statistics per panel and group |
 | `overlays/` | the two replots |
@@ -289,7 +290,7 @@ cover the rest of the reproduction.
 pip install -r requirements.txt
 python replay.py
 python checks.py
-python make_overlays.py   # needs the article PDF in sources/
+python make_overlays.py   # first downloads what it reads into sources/ (fetch_sources.py)
 cd rngdetect_replay_kit && python replay.py
 ```
 
